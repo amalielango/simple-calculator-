@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Calculator with Login</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #74ABE2, #5563DE);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+  
+    .hidden { display: none; }
+
+    #loginPage {
+      text-align: center;2
+      background: rgba(255, 255, 255, 0.15);
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      width: 320px;
+    }
+
+    #loginPage input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+      border: none;
+      font-size: 16px;
+    }
+
+    #loginPage button {
+      background: #00c6ff;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #loginPage button:hover { background: #0072ff; }
+
+    .calculator {
+      background: #fff;
+      color: #333;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+      width: 320px;
+      text-align: center;
+    }
+
+    .calculator input {
+      width: 100%;
+      height: 60px;
+      font-size: 24px;
+      text-align: right;
+      margin-bottom: 15px;
+      border: none;
+      border-radius: 8px;
+      background: #f1f1f1;
+      padding-right: 10px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .buttons button {
+      height: 60px;
+      font-size: 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      color: white;
+      transition: 0.3s;
+    }
+
+    .num { background: #3498db; }
+    .op { background: #f39c12; }
+    .eq { background: #27ae60; }
+    .clear { background: #e74c3c; }
+
+    .buttons button:hover { transform: scale(1.05); }
+
+    .gamification {
+      margin-top: 15px;
+      padding: 10px;
+      background: #f7f7f7;
+      border-radius: 10px;
+      text-align: left;
+    }
+
+    #badges span {
+      display: inline-block;
+      margin: 5px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: gold;
+      color: #333;
+      font-weight: bold;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    #historyContainer {
+      background: #f1f1f1;
+      color: #333;
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 15px;
+      max-height: 150px;
+      overflow-y: scroll;
+      text-align: left;
+    }
+
+    #searchBar {
+      width: 90%;
+      padding: 8px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+    }
+
+    .clearHistoryBtn, .exportBtn {
+      color: white;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-top: 10px;
+      cursor: pointer;
+    }
+
+    .clearHistoryBtn { background: crimson; }
+    .exportBtn { background: #00b894; margin-left: 10px; }
+  </style>
+</head>
+<body>
+
+  <div id="loginPage">
+    <h2>Login to Smart Calculator</h2>
+    <input type="text" id="username" placeholder="Enter Username" />
+    <input type="password" id="password" placeholder="Enter Password" />
+    <button onclick="login()">Login</button>
+  </div>
+
+  <div class="calculator hidden" id="calculatorPage">
+    <h2>Welcome, <span id="userDisplay"></span> 👋</h2>
+    <input type="text" id="display" readonly />
+
+    <div class="buttons">
+      <button class="num" onclick="appendValue('7')">7</button>
+      <button class="num" onclick="appendValue('8')">8</button>
+      <button class="num" onclick="appendValue('9')">9</button>
+      <button class="op" onclick="setOperator('/')">÷</button>
+
+      <button class="num" onclick="appendValue('4')">4</button>
+      <button class="num" onclick="appendValue('5')">5</button>
+      <button class="num" onclick="appendValue('6')">6</button>
+      <button class="op" onclick="setOperator('*')">×</button>
+
+      <button class="num" onclick="appendValue('1')">1</button>
+      <button class="num" onclick="appendValue('2')">2</button>
+      <button class="num" onclick="appendValue('3')">3</button>
+      <button class="op" onclick="setOperator('-')">−</button>
+
+      <button class="num" onclick="appendValue('0')">0</button>
+      <button class="num" onclick="appendValue('.')">.</button>
+      <button class="eq" onclick="calculate()">=</button>
+      <button class="op" onclick="setOperator('+')">+</button>
+    </div>
+
+    <button class="clear" style="width:48%" onclick="clearDisplay()">C</button>
+    <button class="eq" style="width:48%" onclick="toggleHistory()">📜 History</button>
+
+    <div id="result" class="fade-text"></div>
+
+    <div id="historyContainer" class="hidden">
+      <input id="searchBar" placeholder="Search history..." onkeyup="filterHistory()" />
+      <div id="historyList"></div>
+      <button class="clearHistoryBtn" onclick="clearHistory()">🗑 Clear</button>
+      <button class="exportBtn" onclick="exportHistory()">⬇ Export</button>
+    </div>
+
+    <div class="gamification">
+      <p><b>Points:</b> <span id="points">0</span> 🪙</p>
+      <p><b>Badges:</b> <span id="badges">None</span> 🏅</p>
+    </div>
+  </div>
+
+<script>
+  let currentUser = "";
+  let firstValue = "";
+  let operator = "";
+
+  function login() {
+    const user = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value.trim();
+
+    if (user && pass) {
+      currentUser = user;
+      document.getElementById("loginPage").classList.add("hidden");
+      document.getElementById("calculatorPage").classList.remove("hidden");
+      document.getElementById("userDisplay").textContent = user;
+      loadUserData();
+    } else alert("Enter username and password!");
+  }
+
+  function appendValue(val) {
+    document.getElementById("display").value += val;
+  }
+
+  function setOperator(op) {
+    firstValue = document.getElementById("display").value;
+    operator = op;
+    document.getElementById("display").value = "";
+  }
+
+  function calculate() {
+    const secondValue = document.getElementById("display").value;
+    let result = "";
+    if (operator === "+") result = parseFloat(firstValue) + parseFloat(secondValue);
+    else if (operator === "-") result = parseFloat(firstValue) - parseFloat(secondValue);
+    else if (operator === "*") result = parseFloat(firstValue) * parseFloat(secondValue);
+    else if (operator === "/") result = parseFloat(firstValue) / parseFloat(secondValue);
+    else result = "Invalid";
+
+    document.getElementById("display").value = result;
+    document.getElementById("result").textContent = "Result: " + result;
+
+    const timestamp = new Date().toLocaleString("en-IN", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    });
+
+    saveHistory(`${firstValue} ${operator} ${secondValue} = ${result}   [${timestamp}]`);
+    updateGamification();
+  }
+
+  function clearDisplay() { document.getElementById("display").value = ""; }
+
+  function saveHistory(entry) {
+    let data = JSON.parse(localStorage.getItem("calcData")) || {};
+    if (!data[currentUser]) data[currentUser] = { history: [], points: 0, badges: [] };
+    data[currentUser].history.push(entry);
+    localStorage.setItem("calcData", JSON.stringify(data));
+    displayHistory();
+  }
+
+  function loadUserData() {
+    const data = JSON.parse(localStorage.getItem("calcData")) || {};
+    const userData = data[currentUser] || { history: [], points: 0, badges: [] };
+    document.getElementById("points").textContent = userData.points;
+    displayBadges(userData.badges);
+    displayHistory();
+  }
+
+  function displayHistory() {
+    const data = JSON.parse(localStorage.getItem("calcData")) || {};
+    const userData = data[currentUser] || { history: [] };
+    const container = document.getElementById("historyList");
+    container.innerHTML = userData.history.map(item => `<p>${item}</p>`).join("");
+  }
+
+  function toggleHistory() {
+    document.getElementById("historyContainer").classList.toggle("hidden");
+    displayHistory();
+  }
+
+  function filterHistory() {
+    const search = document.getElementById("searchBar").value.toLowerCase();
+    const data = JSON.parse(localStorage.getItem("calcData")) || {};
+    const userData = data[currentUser] || { history: [] };
+    const filtered = userData.history.filter(item => item.toLowerCase().includes(search));
+    document.getElementById("historyList").innerHTML = filtered.map(item => `<p>${item}</p>`).join("");
+  }
+
+  function clearHistory() {
+    let data = JSON.parse(localStorage.getItem("calcData")) || {};
+    if (data[currentUser]) data[currentUser].history = [];
+    localStorage.setItem("calcData", JSON.stringify(data));
+    displayHistory();
+  }
+
+  // 🧾 Export History Function (with timestamped entries)
+  function exportHistory() {
+    const data = JSON.parse(localStorage.getItem("calcData")) || {};
+    const userData = data[currentUser] || { history: [] };
+    if (userData.history.length === 0) {
+      alert("No history to export!");
+      return;
+    }
+
+    const content =
+      `Smart Calculator History for ${currentUser}\nGenerated on ${new Date().toLocaleString("en-IN")}\n\n` +
+      userData.history.join("\n");
+
+    const blob = new Blob([content], { type: "text/plain" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `${currentUser}_Calculator_History.txt`;
+    link.click();
+  }
+
+  function updateGamification() {
+    let data = JSON.parse(localStorage.getItem("calcData")) || {};
+    if (!data[currentUser]) data[currentUser] = { history: [], points: 0, badges: [] };
+    data[currentUser].points += 10;
+    if (data[currentUser].points >= 50 && !data[currentUser].badges.includes("Math Wizard")) {
+      data[currentUser].badges.push("Math Wizard");
+    }
+    document.getElementById("points").textContent = data[currentUser].points;
+    displayBadges(data[currentUser].badges);
+    localStorage.setItem("calcData", JSON.stringify(data));
+  }
+
+  function displayBadges(badges) {
+    const badgeContainer = document.getElementById("badges");
+    badgeContainer.innerHTML = badges.length
+      ? badges.map(b => `<span>🏅 ${b}</span>`).join("")
+      : "None";
+  }
+</script>
+
+</body>
+</html>
